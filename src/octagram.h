@@ -37,9 +37,10 @@ class OctagramComponent : public Grammar::Component {
   Octagram* Create(Config* config) override;
 
   GramDb* GetDb(const string& language);
+  const GramDb* FindLoadedDb(const char* language) const;
 
  private:
-  map<string, the<GramDb>> db_by_language_;
+  map<string, the<GramDb>, std::less<>> db_by_language_;
 };
 
 }  // namespace rime

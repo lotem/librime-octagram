@@ -17,6 +17,12 @@ set(plugin_objs $<TARGET_OBJECTS:rime-octagram-objs> PARENT_SCOPE)
 set(plugin_deps ${rime_library} PARENT_SCOPE)
 set(plugin_modules "octagram" PARENT_SCOPE)
 
+install(FILES src/rime_octagram_api.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+
 if(BUILD_TOOLS)
   add_subdirectory(tools)
+endif()
+
+if(BUILD_TEST AND GTEST_FOUND AND NOT (WIN32 AND BUILD_SHARED_LIBS))
+  add_subdirectory(test)
 endif()

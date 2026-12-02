@@ -1,0 +1,10 @@
+add_executable(octagram_test octagram_test.cc $<TARGET_OBJECTS:rime-octagram-objs>)
+target_include_directories(octagram_test PRIVATE ../src)
+if(TARGET GTest::gtest)
+  set(octagram_gtest GTest::gtest)
+else()
+  set(octagram_gtest ${GTEST_LIBRARIES})
+endif()
+target_link_libraries(octagram_test PRIVATE
+  ${rime_library} ${rime_dict_library} ${octagram_gtest})
+add_test(NAME octagram_test COMMAND octagram_test)

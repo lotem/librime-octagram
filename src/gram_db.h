@@ -35,6 +35,7 @@ class GramDb : public MappedFile {
   int Lookup(const string& context,
              const string& word,
              Match results[kMaxResults]);
+  int LookupExact(const char* text, size_t length) const;
 
  private:
   the<Darts::DoubleArray> trie_;
