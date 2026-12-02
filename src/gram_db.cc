@@ -1,9 +1,11 @@
 #include "gram_db.h"
+#include "gram_encoding.h"
 #include <boost/algorithm/string.hpp>
 #include <cmath>
 #include <darts.h>
 #include <rime/resource.h>
 #include <rime/dict/mapped_file.h>
+#include <utf8.h>
 
 namespace rime {
 
@@ -113,6 +115,30 @@ int GramDb::Lookup(const string& context,
         word.c_str(), results, kMaxResults, 0, node_pos);
   }
   return 0;
+}
+
+int GramDb::LookupExact(const char* text, size_t length) const {
+  if (!text || !length || !IsOpen() || !trie_->size())
+    return -1;
+
+  const char* end = text + length;
+  size_t node_pos = 0;
+  int value = -1;
+  while (text != end) {
+    // Encode at most one buffer's worth of UTF-8 without truncating the key.
+    const char* chunk_end = text;
+    for (int i = 0; i < grammar::kMaxEncodedUnicode && chunk_end != end; ++i) {
+      if (utf8::internal::validate_next(chunk_end, end) != utf8::internal::UTF8_OK)
+        return -1;
+    }
+    const string encoded = grammar::encode(text, chunk_end);
+    size_t key_pos = 0;
+    value = trie_->traverse(encoded.data(), node_pos, key_pos, encoded.size());
+    if (value == -2)  // The key has no continuation in the trie.
+      return -1;
+    text = chunk_end;
+  }
+  return value;
 }
 
 }  // namespace rime

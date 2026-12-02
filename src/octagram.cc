@@ -185,4 +185,9 @@ GramDb* OctagramComponent::GetDb(const string& language) {
   return loaded.get();
 }
 
+const GramDb* OctagramComponent::FindLoadedDb(const char* language) const {
+  const auto it = db_by_language_.find(language);
+  return it != db_by_language_.end() ? it->second.get() : nullptr;
+}
+
 }  // namespace rime
